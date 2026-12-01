@@ -1,0 +1,4 @@
+data: {train: null, val: null}
+lora: {r: null, alpha: null, dropout: null, target_modules: [], use_qlora: false, gradient_checkpointing: true}
+optim: {lr: 1.0e-4, epochs: null, micro_batch: 1, grad_accum: null, warmup_ratio: null, seed: 0}
+output_dir: runs/

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+runs/
+data_out/
+*.safetensors
+.venv/
+.pytest_cache/
+data/

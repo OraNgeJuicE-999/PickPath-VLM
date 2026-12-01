@@ -1,0 +1,79 @@
+# Hybrid Space-Time A* settings. Starting values, to tune. Units in the key names.
+# Consistency checks these values satisfy (keep them true when tuning):
+#   one step = cruise 0.8 m/s x dt 0.4 s = 0.32 m  >  cell diagonal sqrt(2) x 0.10 = 0.14 m
+#   max-steer step turns 0.32 / 0.959 = 0.33 rad (19 deg)  >  yaw_res 5 deg
+#   t_res_s == primitives.dt_s (one time bin per step)
+
+discretization:
+  xy_res_m: 0.10          # ~1/4 of the 0.424 m car length
+  yaw_res_deg: 5          # must divide 360 -> 72 heading bins
+  t_res_s: 0.4
+  use_time: true          # false = static planning (M1); true = space-time (M2)
+
+primitives:
+  n_steer: 5              # -max, -max/2, 0, +max/2, +max
+  speeds_mps: [0.8]       # forward speeds tried each step; add e.g. 0.4 later for slow-down options
+  reverse_speed_mps: 0.3  # used only if allow_reverse
+  dt_s: 0.4               # duration of one primitive
+  sub_steps: 4            # poses collision-checked along each primitive (every 0.08 m at 0.8 m/s)
+  allow_reverse: false
+  allow_wait: true        # only matters when use_time is true
+
+search:
+  horizon_s: 15.0         # drop nodes further than this into the future. Test routes on the 8x6 m maps
+                          # take up to ~12 s at 0.8 m/s; 8 s made them unreachable. Lower it again once
+                          # the planner gets nearby local goals (shorter horizon = faster, less smeared prediction)
+  max_expansions: 20000   # give up after this many pops
+  max_waits: 5            # cap on WAIT steps along one path (5 x 0.4 = 2 s)
+  analytic_shot_every: 0  # try a direct Dubins curve to the goal every N expansions; 0 = off.
+                          #   Implemented 2026-11-27 but OFF: the shot is greedy (first free curve, not the
+                          #   cheapest), which changes path #1 and therefore the candidates (e.g. it swings
+                          #   wide of the oncoming car). Turn on (e.g. 10) only together with re-checking M3.
+
+goal_tolerance:
+  xy_m: 0.30
+  yaw_deg: null           # null = arrive at any heading
+
+cost_weights:             # g = sum of these per step. Unit = "metres of driving": distance is 1.0 and
+                          # every other weight says how many metres of driving it is worth.
+  distance: 1.0           # per metre driven (the reference unit)
+  time: 0.5               # per second elapsed. Makes waiting cost something; at 0.8 m/s it adds ~0.6/m to driving
+  steer: 0.5              # per (rad of |steer| x metre). A full-steer step costs ~16% more than straight:
+                          #   breaks ties toward straight without stopping necessary turns
+  steer_change: 0.5       # per rad of steer change between steps. Full left -> full right (0.64 rad)
+                          #   costs ~0.32 = one extra step of driving, so zig-zags lose
+  reverse: 2.0            # MULTIPLIER on distance when reversing (a reverse metre costs 2 forward metres).
+                          #   Must stay > 1, or reversing becomes cheaper than driving forward
+  switch: 2.0             # flat cost per forward<->reverse switch (~6 steps of driving)
+  wait: 0.5               # extra per second of WAIT, on top of time. Trade-off it sets: waiting 2 s costs 2.0,
+                          #   about the same as a ~1.2 m detour, so short yields beat long detours
+
+collision:
+  static_margin_m: 0.05   # extra inflation vs walls/blocks
+  dynamic_margin_m: 0.15  # extra inflation vs moving actors (prediction is uncertain)
+  time_margin_s: 0.5      # also check actors at t +/- this
+
+prediction:
+  model: constant_velocity
+  horizon_s: 15.0         # match search.horizon_s (actors freeze at their last predicted pose after this)
+  dt_s: 0.1
+  history_n: 5            # past poses used to estimate velocity
+  uncertainty_growth_mps: 0.05
+
+candidates:
+  max_candidates: 4       # driving candidates, plus STOP
+  dedup_min_diff_m: 0.30  # paths closer than this on average count as duplicates
+  always_include_stop: true
+
+# Expert / geometric scorer (planning/scorer.py). Cost per candidate, lower = better. Every candidate
+# is first stretched to the latest candidate end time (parked at its last pose), so STOP and long
+# detours are judged over the same window. Only ratios between weights matter (w_time = 1 is the unit).
+# These are hand-picked starting values; see docs/planC.md 4.6 for the planned tuning.
+scorer:
+  w_collision: 1000.0     # actor overlap while the ego is moving (hard rule, not tuned)
+  w_close: 10.0           # per metre the closest gap is under safe_sep_m
+  safe_sep_m: 0.5         # body-to-body gap below which passing counts as "too close"
+  w_time: 1.0             # per second of the candidate's own duration
+  w_progress: 3.0         # per metre left from the candidate's end to the goal
+  margin: 1.0             # cost within this of the best (and not colliding) -> acceptable_uids
+  extra_horizon_s: 0.0    # judge this much past the longest candidate too

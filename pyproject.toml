@@ -1,0 +1,12 @@
+[project]
+name = "vlm_jetracer"
+version = "0.0.1"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pyyaml", "pillow"]
+
+[project.optional-dependencies]
+vlm = ["torch", "transformers", "peft", "accelerate", "bitsandbytes", "qwen-vl-utils"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["vlm_jetracer*"]

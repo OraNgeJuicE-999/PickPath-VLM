@@ -1,0 +1,41 @@
+# Ego vehicle: NVIDIA Leatherback (Isaac/Samples/ROS2/Robots/leatherback_ROS.usd), Ackermann controller.
+# Sources:
+#   [A] the asset's ROS_Ackermann_Drive/ackermann_controller node, as documented in
+#       ~/tts_robot/ttsnav_ws/.../dwa.py and ~/tts_robot/jetracer/build_factory_usda.py
+#   [B] USD bounding box, measured 2026-10-12 (jetracer_nav leatherback_planner.py):
+#       x=[-0.222, 0.202], y=[-0.141, 0.140]
+#   [C] limits that were actually driven safely in tts_robot (DWAConfig)
+# Note: jetracer_nav/vlm_motor_controller.py's 0.32 / 0.322 were already Leatherback numbers.
+# The real JetRacer (jetracer/jetracer.usda) is much smaller: wheelBase 0.175, trackWidth 0.11.
+
+name: leatherback
+
+# --- geometry
+wheelbase_m: 0.32               # [A] wheelBase
+track_width_m: 0.24             # [A] trackWidth
+wheel_radius_m: 0.052           # [A]
+length_m: 0.424                 # [B] x extent, wheels included
+width_m: 0.281                  # [B] y extent, wheels included
+# Body centre relative to the rear axle, along heading. ESTIMATE: assumes the root origin is
+# mid-wheelbase (rear axle at x=-0.16) and bbox centre x=-0.01 -> 0.15. Verify in Isaac
+# (rear wheel joint x position) before trusting footprint checks to the centimetre.
+rear_axle_to_center_m: 0.15
+
+# --- steering
+max_steer_rad: 0.322            # [C] safe commanded limit -> min turning radius 0.32/tan(0.322) ~= 0.96 m
+asset_max_steer_rad: 0.7854     # [A] maxWheelRotation (45 deg). Commanding near this broke physics in tts_robot. Don't plan with it.
+max_steer_rate_radps: 1.0       # [A] maxSteeringAngleVelocity
+
+# --- longitudinal
+# Top speed = maxWheelVelocity x wheel_radius. It varies per scene file:
+#   asset default 20 rad/s -> 1.04 m/s | tts factory.usda 40 -> 2.08 | tester.usd 60 -> 3.12
+# Check which value your jetracer_nav ego scene uses. 1.0 is safe under all of them.
+max_speed_mps: 1.0
+cruise_speed_mps: 0.8
+recovery_speed_mps: 0.3
+max_reverse_speed_mps: 0.3
+max_accel_mps2: 1.0             # [A] maxAcceleration
+max_decel_mps2: 1.0             # assumed: the controller applies maxAcceleration both ways; measure real braking
+
+# --- safety
+collision_margin_m: 0.05        # extra inflation on top of the footprint (planner may add more)

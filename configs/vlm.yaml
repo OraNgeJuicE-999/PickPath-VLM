@@ -1,0 +1,11 @@
+backbone:
+  model_id: Qwen/Qwen2.5-VL-7B-Instruct
+  dtype: bfloat16
+  quantization: null        # '4bit' for QLoRA
+  max_new_tokens: 16
+  min_pixels: null
+  max_pixels: null
+  lora_path: null
+prompt: {version: v0, with_reason: false, n_history_frames: null}
+rendering: {bev_size_px: 448, randomize_ids: true, randomize_colors: true}
+selector: {mode: generate, timeout_s: null, invalid_fallback: STOP}   # mode: generate | score_options

@@ -1,0 +1,24 @@
+# Data collection / labelling / splitting (M3b). Paths are relative to the repo root.
+
+out_dir: data/v0
+
+collect:
+  sim: kinematic            # kinematic (pure Python) | isaac (same logic + 3D scene + camera; run inside Isaac, untested)
+  levels: {0: 50, 1: 150, 2: 250, 3: 150}   # level -> number of scenes (see sim/scene_generator.py)
+  base_seed: 1000           # scene k of a run uses seed base_seed + k (never reuse a seed range across runs)
+  episode_s: 30.0           # max sim time per scene
+  decision_period_s: 1.0    # re-plan + (maybe) record every this many seconds, then drive the chosen path
+  max_resample: 20          # re-draw a scene this many times if the planner can't find a first path
+  # Which candidate the ego DRIVES between decisions (labels are made separately by label.py):
+  #   planner = the planner's own best ("normal") path   random = a random valid driving path
+  #   mixed   = planner, but random with prob mixed_eps   expert = scorer.expert_label's best (needs scorer)
+  policy: mixed
+  mixed_eps: 0.2
+  # Record density (fixes the "mostly straight / easy" imbalance, lesson v1-v23):
+  record_prob_easy: 0.3     # only one driving option and no actor nearby
+  record_prob_hard: 1.0     # >= 2 driving options, or the normal path passes within near_actor_m of an actor
+  near_actor_m: 1.0
+
+split:
+  fractions: {train: 0.7, val: 0.1, test: 0.1, final_test: 0.1}
+  salt: "v0"                # changing it reshuffles train/val/test (final_test stays frozen once written)

@@ -6,3 +6,5 @@ data_out/
 .venv/
 .pytest_cache/
 data/
+logs/
+*.egg-info/

@@ -3,7 +3,7 @@
 Short record of **which papers this project builds on, what we take from each, why**, and the
 milestones with their current status. The full architecture lives in `docs/PLAN.md`.
 
-Last updated: 2026-12-01 (4.7 adopted method + clarifications)
+Last updated: 2026-12-04 (4.7 RL steps 2-6 written; baseline results; weight-oracle ceiling)
 
 ---
 
@@ -349,6 +349,76 @@ ranking.
 
 **Next steps (in order):** 1. full collection in the background; 2. scorer v2 (A); 3. label + split;
 4. B (tuned fixed weights) and C1 (bandit).
+
+**RL-first plan and file layout (2026-12-01).** The user chose to train the RL first. Key trick: the
+sub-scores don't depend on the weights, so step 3 computes every table ONCE; after that an RL step
+or a CMA-ES evaluation is a dot product + argmax (no simulator in the loop; but see the speed note in the test results below). Config for all
+steps: `configs/rl.yaml`. Environment: conda env **`pickpath`** (torch cu128, gymnasium,
+stable-baselines3, cma; pip uses the system CA bundle because of the company HTTPS proxy).
+
+| # | Step | Files | State |
+|---|---|---|---|
+| 0 | environment | `scripts/check_env.py` | ✅ |
+| 1 | full collection (background) | `scripts/collect_parallel.sh`, `scripts/merge_datasets.py` (+ existing `collect` / `label` / `split`) | ✅ run: `data/v0`, 600 scenes, 4385 records |
+| 2 | sub-scores (scorer v2) | `planning/subscores.py` (`subscore_table`, `pdm_scores`, gates, ep / ttc / clear / comfort), `tests/test_subscores.py` | ✅ (user wrote the sub-scores + `pdm_scores`; Claude `subscore_table`); hand-checked, test file still a placeholder |
+| 3 | precompute tables (predicted + true) | `rl/tables.py`, `rl/features.py`, `scripts/build_tables.py`, `tests/test_rl_tables.py` | ✅ built `data/v0/tables/*.npz` (~20 s, 472 KB) |
+| 4 | reward + bandit env (C1) | `rl/reward.py` (pick, reward / cost, Lagrangian), `rl/bandit_env.py` (`WeightBanditEnv`), `tests/test_rl_env.py` | ✅ (user); gym `check_env` passes |
+| 5 | baselines | `rl/baselines.py`, `scripts/tune_fixed_weights.py` (NAVSIM, random, oracle, CMA-ES, weight oracle) | ✅ results below |
+| 6 | train + compare | `scripts/train_weight_policy.py` (SAC, gamma 0, lambda update), `scripts/eval_weight_policy.py` | written (user wrote the training loop); smoke-tested; full run started 2026-12-04 (`runs/sac_c1_eps006`) |
+| 7 | closed-loop check | `rl/weight_provider.py` (`FixedWeights`, `PolicyWeights`, `AdaptiveGeometricSelector`), `scripts/closed_loop_weights.py`; `run_episode` unchanged | template |
+| 8 | C2 closed-loop SAC (later) | not created | - |
+
+**Test results (2026-12-04), `data/v0`.** Every arm picks on the PREDICTED table and is graded on the
+TRUE table (`scripts/eval_weight_policy.py`; current tables in `results/rl/eval_{val,test}.md`).
+
+*First pass (training set = >= 2 DRIVING options, "drive2"; val n = 191, test n = 150):*
+
+| Arm | val drive2: collision | val drive2: ep | test drive2: collision | test drive2: ep |
+|---|---|---|---|---|
+| random weights (per record) | 0.126 | 0.831 | 0.107 | 0.847 |
+| NAVSIM fixed [5, 5, 2, 2] | 0.126 | 0.864 | 0.107 | 0.886 |
+| CMA-ES fixed [0.25, 5.0, 5.0, 0.30] (tuned on train drive2, eps 0.02, 136 evals) | 0.110 | 0.701 | 0.080 | 0.768 |
+| **weight oracle** (best weights per record in hindsight, 500 samples) | **0.094** | 0.885 | **0.067** | 0.924 |
+| oracle (true futures, NAVSIM weights) | 0.005 | 0.978 | 0.000 | 0.984 |
+
+Findings of the first pass:
+1. **epsilon = 0.02 is unreachable for ANY weight policy.** Even the weight oracle crashes 6.5 % (train),
+   9.4 % (val), 6.7 % (test) on drive2. Cause: when the predicted sub-scores of a driving path are all ~1
+   it dominates STOP for every positive weight vector, so no weights can choose to stop. With
+   epsilon = 0.02 the Lagrangian lambda would rise forever. The gap weight oracle -> true oracle is what
+   weights can never fix (it needs better prediction or a different action space, e.g. a STOP bias).
+2. **CMA-ES could not reach epsilon either** (train 7.7 %); it bought safety with progress (STOP rate
+   19 % on val vs 0.5 % for NAVSIM).
+3. **"1 driving path vs STOP" records are weight-sensitive too** but were excluded from training: on
+   train, 280 of 1830 such records change pick with the weights, and they hold 51 of the 92 NAVSIM
+   crashes that some weight vector avoids (drive2 holds 41).
+4. **SAC smoke test** (4000 steps): runs end to end, saves `last.zip` + `metrics.json`, lambda
+   1.000 -> 1.009, val drive2 collision 0.126 / ep 0.860 (NAVSIM level, too short to learn). **Speed:
+   ~4 steps/s** (2000 steps per ~470 s, ~13 h for 200k): PyTorch spread the 2x256 net over ~14 cores.
+
+**Fixes applied (2026-12-04, user approved):**
+- **Speed:** `train_weight_policy.py --threads` (default 4) calls `torch.set_num_threads`. Benchmark
+  (steps/s): 1 thread 52, 2 threads 79, **4 threads 97**, 8 threads 101, i.e. ~23x faster; 200k steps
+  ~35 min. CUDA is currently unavailable (`torch.cuda.is_available() == False`, error 804 "forward
+  compatibility attempted on non supported HW"; it worked at env setup, likely a driver change pending a
+  reboot). Not needed for this net.
+- **Training set:** `bandit.min_options` now counts STOP as an option (`baselines.option_rows`, used by
+  the env, CMA-ES and the "multi" column): train 2753 records (was 923), val 540, test 409.
+- **epsilon = 0.06** (was 0.02), just above the train weight oracle on the new set (5.0 %).
+
+*After the fixes ("multi" = >= 2 options, STOP counted):*
+
+| Arm | val multi: collision | val multi: ep | val multi: STOP | test multi: collision | test multi: ep |
+|---|---|---|---|---|---|
+| random weights | 0.072 | 0.894 | 0.043 | 0.054 | 0.920 |
+| NAVSIM fixed [5, 5, 2, 2] | 0.078 | 0.909 | 0.017 | 0.056 | 0.937 |
+| CMA-ES fixed [0.76, 5.0, 5.0, 5.0] (train multi, eps 0.06, 304 evals; train 0.060 / 0.826) | 0.057 | 0.808 | 0.159 | 0.046 | 0.857 |
+| **weight oracle** | **0.050** | 0.943 | 0.031 | **0.037** | 0.960 |
+| oracle (true futures) | 0.002 | 0.985 | 0.059 | 0.000 | 0.992 |
+
+Target for SAC: collision <= 0.06 (the CMA-ES level) with ep clearly above CMA-ES's 0.81 (val), toward
+the weight oracle's 0.94. Full run started 2026-12-04: `runs/sac_c1_eps006` (200k steps, chunk 5000,
+4 threads), log `logs/train_sac_c1_eps006.log`; results to be added here.
 
 ---
 

@@ -1,0 +1,48 @@
+# Adaptive scorer weights (docs/planC.md 4.7, steps 2-7). Paths relative to the repo root.
+
+dataset: data/v0                 # collected + split dataset (collect.py -> label.py -> split.py)
+tables_dir: data/v0/tables       # step 3 output: one .npz of sub-score tables per split
+
+# Sub-scores (step 2). Order of the weighted scores is FIXED everywhere: [ep, ttc, clear, comfort]
+subscores:
+  ep_horizon_s: 4.0              # progress is measured at t0 + this (NAVSIM: 4 s); waiting costs progress
+  ep_min_m: 0.5                  # if the best gated progress is below this, every candidate gets ep = 1 (NAVSIM: 5 m, car scale)
+  ttc_lookahead_s: 1.0           # project the ego this far ahead at constant speed (NAVSIM: 1 s)
+  ttc_stopped_v: 0.05            # m/s: no TTC check while slower than this
+  clear_safe_m: 0.5              # clearance score = clip(min_sep / clear_safe_m, 0, 1)
+  comfort_max_lat_acc: 1.0       # m/s^2 (v^2 * curvature), Leatherback scale
+  comfort_max_yaw_rate: 1.0      # rad/s
+  static_hit_gate: 0.5           # NC value for a static hit (validator normally removes these)
+
+baseline_weights: [5.0, 5.0, 2.0, 2.0]   # NAVSIM ep/ttc/comfort + our clearance (step 5)
+weight_low: 0.1                  # policy action range (tanh-squashed), SFW-SAC style
+weight_high: 5.0
+
+# Step 4-6: offline contextual bandit
+bandit:
+  min_options: 2                 # train only on records with >= this many OPTIONS, STOP counted (1 driving path vs STOP is a real choice)
+  epsilon: 0.06                 # allowed true-collision rate (CMDP). Was 0.02: unreachable, even perfect per-record weights crash 5.0 % on train (planC 4.7)
+  lambda_init: 1.0
+  lambda_lr: 0.05                # Lagrange multiplier step per evaluation
+  n_rays: 36
+  ray_max_m: 3.0
+  actor_max_m: 10.0             # actor distances capped here; missing actors padded as "this far, still"
+  k_actors: 4
+  sac:
+    total_timesteps: 200000
+    gamma: 0.0                   # one decision per episode
+    learning_rate: 0.0003
+    batch_size: 256
+    net_arch: [256, 256]         # SFW-SAC: 2 x 256
+    seed: 0
+
+# Step 5: CMA-ES on fixed weights (offline, same env)
+cma:
+  sigma0: 0.5                    # in log-weight space
+  max_evals: 300
+  seed: 0
+
+seeds:                           # never overlap
+  rl_train: 700000
+  tune: 800000
+  eval: 900000

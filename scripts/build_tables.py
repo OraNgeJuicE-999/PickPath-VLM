@@ -3,6 +3,7 @@
     PYTHONPATH=. python3 scripts/build_tables.py                    # configs/rl.yaml dataset, all splits
     PYTHONPATH=. python3 scripts/build_tables.py --split train --limit 50
     PYTHONPATH=. python3 scripts/build_tables.py --workers 16
+    PYTHONPATH=. python3 scripts/build_tables.py --dataset data/v1 --out data/v1/tables
 
 Writes <tables_dir>/<split>.npz (see vlm_jetracer/rl/tables.py). The slow part of the whole RL
 plan (collision checks) happens only here; re-run it only when sub-score definitions change.
@@ -51,9 +52,12 @@ def main(argv=None) -> None:
     ap.add_argument("--limit", type=int, help="first N records of each split (quick test)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     ap.add_argument("--out", help="output dir (default: tables_dir in the config)")
+    ap.add_argument("--dataset", help="dataset dir (default: dataset in the config), e.g. data/v1")
     args = ap.parse_args(argv)
 
     cfg = load_cfg(args.config)
+    if args.dataset:
+        cfg["dataset"] = args.dataset
     out_dir = args.out or cfg["tables_dir"]
     for split in args.split:
         t0 = time.time()

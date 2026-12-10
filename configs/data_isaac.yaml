@@ -1,0 +1,26 @@
+# Isaac offline camera-only VLM dataset (docs/planC.md 4.10). Same logic as configs/data.yaml,
+# but sim: isaac (onboard camera frame per decision) and its own seed range / split salt.
+#   (inside Isaac's Python) python -m vlm_jetracer.data.collect --config configs/data_isaac.yaml --out data/isaac_v0_parts/p0 --n 100 --base-seed 300000
+#   python -m vlm_jetracer.data.label --config configs/data_isaac.yaml
+#   python -m vlm_jetracer.data.split --config configs/data_isaac.yaml
+#   python scripts/build_vlm_dataset.py --data data/isaac_v0
+
+out_dir: data/isaac_v0
+
+collect:
+  sim: isaac
+  isaac_mode: kinematic     # teleport: the ego follows the candidate exactly, so labels match the 2D logic
+  levels: {0: 50, 1: 150, 2: 250, 3: 150}   # same mix as data.yaml; scaled by --n
+  base_seed: 300000         # Isaac VLM data: 300000+ (v0 1000+, v1 200000+, RL 700000+, tuning 800000+, eval 900000+)
+  episode_s: 30.0
+  decision_period_s: 1.0
+  max_resample: 20
+  policy: mixed
+  mixed_eps: 0.2
+  record_prob_easy: 0.3
+  record_prob_hard: 1.0
+  near_actor_m: 1.0
+
+split:
+  fractions: {train: 0.7, val: 0.1, test: 0.1, final_test: 0.1}
+  salt: "isaac_v0"          # own salt; final_test of THIS dataset is frozen at the first split run

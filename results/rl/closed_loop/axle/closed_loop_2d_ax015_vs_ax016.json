@@ -1,0 +1,136 @@
+{
+ "navsim": {
+  "n": 200,
+  "same_outcome": 195,
+  "identical_pick_sequence": 178,
+  "decision_agree": "2171/2210",
+  "ax015": {
+   "goal": 190,
+   "coll": 7,
+   "timeout": 3
+  },
+  "ax016": {
+   "goal": 191,
+   "coll": 6,
+   "timeout": 3
+  },
+  "diff": [
+   [
+    2,
+    "timeout",
+    "goal"
+   ],
+   [
+    19,
+    "timeout",
+    "goal"
+   ],
+   [
+    43,
+    "collision",
+    "goal"
+   ],
+   [
+    62,
+    "goal",
+    "timeout"
+   ],
+   [
+    72,
+    "goal",
+    "timeout"
+   ]
+  ]
+ },
+ "sac_sb": {
+  "n": 200,
+  "same_outcome": 193,
+  "identical_pick_sequence": 172,
+  "decision_agree": "2344/2419",
+  "ax015": {
+   "goal": 190,
+   "coll": 1,
+   "timeout": 9
+  },
+  "ax016": {
+   "goal": 191,
+   "coll": 0,
+   "timeout": 9
+  },
+  "diff": [
+   [
+    19,
+    "timeout",
+    "goal"
+   ],
+   [
+    62,
+    "goal",
+    "timeout"
+   ],
+   [
+    72,
+    "goal",
+    "timeout"
+   ],
+   [
+    159,
+    "timeout",
+    "goal"
+   ],
+   [
+    163,
+    "timeout",
+    "goal"
+   ],
+   [
+    182,
+    "collision",
+    "goal"
+   ],
+   [
+    190,
+    "goal",
+    "timeout"
+   ]
+  ]
+ },
+ "stop_gate": {
+  "n": 200,
+  "same_outcome": 196,
+  "identical_pick_sequence": 178,
+  "decision_agree": "2345/2384",
+  "ax015": {
+   "goal": 191,
+   "coll": 2,
+   "timeout": 7
+  },
+  "ax016": {
+   "goal": 191,
+   "coll": 2,
+   "timeout": 7
+  },
+  "diff": [
+   [
+    2,
+    "timeout",
+    "goal"
+   ],
+   [
+    19,
+    "timeout",
+    "goal"
+   ],
+   [
+    62,
+    "goal",
+    "timeout"
+   ],
+   [
+    72,
+    "goal",
+    "timeout"
+   ]
+  ]
+ }
+}

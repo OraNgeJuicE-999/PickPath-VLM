@@ -28,6 +28,14 @@ def reward_and_cost(tables: dict, r: int, i: int) -> tuple:
     return (reward, cost)
 
 
+def selection_key(val_cost: float, val_ep: float, eps: float) -> tuple:
+    """Early-stopping score of one checkpoint (larger is better; compare tuples). Feasible checkpoints
+    (val collision <= eps) beat every infeasible one and rank by val ep; infeasible ones rank by the
+    lowest val collision (ties: higher ep), so there is always a best checkpoint."""
+    feasible = val_cost <= eps
+    return (feasible, val_ep if feasible else -val_cost, val_ep)
+
+
 class Lagrangian:
     """lambda for the collision constraint. TODO:
     __init__(eps, lam0, lr); 

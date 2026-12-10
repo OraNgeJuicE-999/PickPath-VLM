@@ -30,9 +30,12 @@ def main(argv=None) -> None:
     ap.add_argument("--config", default="configs/rl.yaml")
     ap.add_argument("--rows", choices=["multi", "all"], default="multi")
     ap.add_argument("--out", default="results/rl/fixed_weights.json")
+    ap.add_argument("--tables_dir", help="override tables_dir in the config (e.g. data/v1/tables)")
     args = ap.parse_args(argv)
 
     cfg = yaml.safe_load(open(args.config))
+    if args.tables_dir:
+        cfg["tables_dir"] = args.tables_dir
     eps, low, high = cfg["bandit"]["epsilon"], cfg["weight_low"], cfg["weight_high"]
     tr = tables.load(os.path.join(cfg["tables_dir"], "train.npz"))
     va = tables.load(os.path.join(cfg["tables_dir"], "val.npz"))

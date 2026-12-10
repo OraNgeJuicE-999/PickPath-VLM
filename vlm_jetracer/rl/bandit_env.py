@@ -42,8 +42,15 @@ class WeightBanditEnv(gym.Env):
         else:
             # evaluation: every decision
             self.rows = np.arange(len(tables["n_driving"]))
-        self.observation_space = gym.spaces.Box(-np.inf, np.inf, (features.OBS_DIM,), np.float32) # Decides the input size
+        # input size from the tables (features.OBS_DIM, or tables.OBS_DIM_PRED with bandit.obs_pred_table)
+        self.observation_space = gym.spaces.Box(-np.inf, np.inf, (tables["obs"].shape[1],), np.float32) # Decides the input size
         self.action_space = gym.spaces.Box(-1, 1, (4,), np.float32) # Decides the output size
+        # planC 4.7c (optional): bandit.stop_bias adds a 5th action (a bias on STOP's score);
+        # bandit.fixed_weights removes the 4 weights from the action. Default: unchanged (4 weights).
+        self.cfg = cfg
+        self.learn_w, self.use_stop_bias, dim = baselines.action_layout(cfg["bandit"])
+        if dim != 4 or not self.learn_w:
+            self.action_space = gym.spaces.Box(-1, 1, (dim,), np.float32)
         self.rng = np.random.default_rng(seed)
         self.r = int(self.rows[0])
 
@@ -64,11 +71,16 @@ class WeightBanditEnv(gym.Env):
         """TODO: see module docstring."""
         # Convert the action into weights
         w = self.action_to_weights(np.asarray(action, dtype=float))
+        bias = None
+        if self.use_stop_bias or not self.learn_w:   # planC 4.7c layouts: weights (learned or fixed) + STOP bias
+            w, bias = baselines.decode_actions(action, self.cfg)
         # Recieved the current row #
         r = self.r
 
         # prediction score are multiplied by the weights and guarded by the gates
         s = self.tables["pred_gates"][r] * (self.tables["pred_scores"][r] @ w) / w.sum()
+        if bias is not None:   # caution: STOP's score + the learned bias
+            s = s + self.tables["is_stop"][r] * bias
 
         # Pick the winner (From the score and mask list)
         i = reward.pick(s, self.tables["mask"][r])
@@ -80,4 +92,4 @@ class WeightBanditEnv(gym.Env):
         obs = self.tables["obs"][r].copy()
 
         # rew - lam * cost = grade
-        return obs, float(rew - self.lam * cost), True, False, {"cost": cost, "reward_raw": rew, "pick": i, "weights": w}
+        return obs, float(rew - self.lam * cost), True, False, {"cost": cost, "reward_raw": rew, "pick": i, "weights": w, "stop_bias": bias}

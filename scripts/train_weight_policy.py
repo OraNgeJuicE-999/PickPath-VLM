@@ -27,6 +27,24 @@ ap.add_argument("--run", default="runs/sac_c1")
 ap.add_argument("--steps", type=int)
 ap.add_argument("--chunk", type=int, default=5000)
 ap.add_argument("--threads", type=int, default=4)
+# Overfitting fixes (planC 4.7, 2026-12-07): config / tables / net size / weight decay from the CLI
+ap.add_argument("--config", default="configs/rl.yaml")
+ap.add_argument("--tables_dir", help="override tables_dir in the config (e.g. data/v1/tables)")
+ap.add_argument("--net_arch", type=int, nargs="+", help="override bandit.sac.net_arch, e.g. 64 64")
+ap.add_argument("--weight_decay", type=float, help="override bandit.sac.weight_decay (AdamW)")
+ap.add_argument("--lambda_source", choices=["val", "train"], help="override bandit.lambda_source")
+ap.add_argument("--obs_pred_table", action="store_true", help="append the predicted sub-score table to obs")
+ap.add_argument("--lambda_lr", type=float, help="override bandit.lambda_lr")
+ap.add_argument("--seed", type=int, help="override bandit.sac.seed")
+# Action space (planC 4.7c, 2026-12-08): optional STOP bias / fixed weights; defaults = old behaviour
+ap.add_argument("--stop_bias", action="store_true", help="extra action: a bias added to STOP's score (bandit.stop_bias)")
+ap.add_argument("--stop_bias_range", type=float, nargs=2, help="override bandit.stop_bias_range, e.g. -0.5 0.5")
+ap.add_argument("--fixed_weights", type=float, nargs=4, help="fix the 4 weights (not learned), e.g. 5 5 2 2")
+ap.add_argument("--epsilon", type=float, help="override bandit.epsilon")
+ap.add_argument("--lambda_init", type=float, help="override bandit.lambda_init")
+ap.add_argument("--select_eps", type=float,
+                help="override bandit.select_eps: val-collision limit for best.zip selection (default = epsilon)")
+ap.add_argument("--save_chunks", action="store_true", help="also save every chunk as <run>/chunks/<steps>.zip")
 args = ap.parse_args()
 
 # Speed: by default PyTorch spreads this tiny 2x256 network over every CPU core, and the cores spend
@@ -34,10 +52,30 @@ args = ap.parse_args()
 import torch
 torch.set_num_threads(args.threads)
 
-cfg = yaml.safe_load(open("configs/rl.yaml"))
+cfg = yaml.safe_load(open(args.config))
 b, s = cfg["bandit"], cfg["bandit"]["sac"]
+# CLI overrides are written back into cfg so metrics.json records what was really used
+if args.tables_dir: cfg["tables_dir"] = args.tables_dir
+if args.net_arch: s["net_arch"] = args.net_arch
+if args.weight_decay is not None: s["weight_decay"] = args.weight_decay
+if args.lambda_source: b["lambda_source"] = args.lambda_source
+if args.lambda_lr is not None: b["lambda_lr"] = args.lambda_lr
+if args.seed is not None: s["seed"] = args.seed
+if args.stop_bias: b["stop_bias"] = True
+if args.stop_bias_range: b["stop_bias_range"] = args.stop_bias_range
+if args.fixed_weights: b["fixed_weights"] = args.fixed_weights
+if args.epsilon is not None: b["epsilon"] = args.epsilon
+if args.lambda_init is not None: b["lambda_init"] = args.lambda_init
+if args.select_eps is not None: b["select_eps"] = args.select_eps
+sel_eps = b.get("select_eps") or b["epsilon"]   # planC 4.7c: selection may keep a margin below epsilon
+lam_src = b.get("lambda_source", "train")   # "val": lambda follows the VAL crash rate (deterministic policy)
+wd = float(s.get("weight_decay", 0.0))
 tr = tables.load(os.path.join(cfg["tables_dir"], "train.npz"))
 va = tables.load(os.path.join(cfg["tables_dir"], "val.npz"))
+pred_obs = args.obs_pred_table or b.get("obs_pred_table", False)
+b["obs_pred_table"] = pred_obs
+if pred_obs:   # fix 5: append the predicted sub-score table to the observation (55 -> 91 numbers)
+    tr, va = tables.with_pred_table(tr), tables.with_pred_table(va)
 
 # Two envs + the Lagrangian
 # Traning/Val environment is separate
@@ -50,7 +88,10 @@ model = SAC("MlpPolicy", env,
             gamma=s["gamma"],
             learning_rate=s["learning_rate"],
             batch_size=s["batch_size"],
-            policy_kwargs={"net_arch": s["net_arch"]},
+            # weight decay > 0: AdamW (decoupled L2) for actor and critics, a regulariser against memorising
+            policy_kwargs=dict({"net_arch": s["net_arch"]},
+                               **({"optimizer_class": torch.optim.AdamW,
+                                   "optimizer_kwargs": {"weight_decay": wd}} if wd > 0 else {})),
             seed=s["seed"], device="cpu", verbose=0)
 # SAC: Soft Actor-Critic
 # Actor-Critic: one network acts and the others judge
@@ -131,9 +172,13 @@ def evaluate(model, env):
 
 # Training loop
 os.makedirs(args.run, exist_ok=True)
+# planC 4.7c: the settings are saved at the start too, so chunk checkpoints can be evaluated mid-run
+with open(os.path.join(args.run, "config.json"), "w") as f:
+    json.dump({"cfg": cfg, "args": vars(args)}, f, indent=1)
 total = args.steps or s["total_timesteps"]
 cb = CostLogger()
 log, best_ep, t0 = [], -1.0, time.time()
+best_key, best_row = None, None   # early stopping: (feasible, val_ep or -val_collision) of the best chunk
 
 while model.num_timesteps < total:
     cb.costs = []
@@ -146,15 +191,15 @@ while model.num_timesteps < total:
     train_cost = float(np.mean(cb.costs))
     # Tracks the average rate of the crash rate, e.g. 550 of 5000 is 11%
 
-    lag.update(train_cost)
+    val_cost, val_ep = evaluate(model, val_env)   # moved up: lambda may follow the val crash rate
+
+    lag.update(val_cost if lam_src == "val" else train_cost)
     # Tell the safety thermostat the crash rate, and let it adjust lam
     # 11% >= 2% so adjust the lam (increase, meaning crashes will cost more from now on)
     # Vice versa, if train_cost is 1%, the policy would be loosen
 
     env.lam = lag.value()
     # Give the new crash penalty to the practice game
-
-    val_cost, val_ep = evaluate(model, val_env)
 
     # One line of the training log per chunk (also saved to metrics.json at the end)
     row = {"steps": int(model.num_timesteps),
@@ -167,15 +212,26 @@ while model.num_timesteps < total:
     print(row, flush=True)
 
     # Keep the best policy so far: safe enough on val (<= epsilon) AND the most progress
-    if val_cost <= b["epsilon"] and val_ep > best_ep:
-        best_ep = val_ep
+    # Early stopping (2026-12-07): one score that respects the constraint, so best.zip always exists:
+    # feasible chunks (val collision <= epsilon) rank by val_ep; if none is feasible, lowest val collision
+    key = reward.selection_key(val_cost, val_ep, sel_eps)   # sel_eps = epsilon unless bandit.select_eps is set
+    if args.save_chunks:
+        os.makedirs(os.path.join(args.run, "chunks"), exist_ok=True)
+        model.save(os.path.join(args.run, "chunks", str(row["steps"])))
+    feasible = key[0]
+    if best_key is None or key > best_key:
+        best_key, best_row = key, row
+        if feasible:
+            best_ep = val_ep
         model.save(os.path.join(args.run, "best"))      # -> <run>/best.zip
-        print(f"  new best: val_ep {val_ep:.4f} at {row['steps']} steps", flush=True)
+        print(f"  new best ({'feasible' if feasible else 'not feasible'}): val collision {val_cost:.4f} "
+              f"val_ep {val_ep:.4f} at {row['steps']} steps", flush=True)
 
 
 # Save the run
 # last.zip      the policy at the end of training (even if it never met the safety rule)
 # best.zip      the policy kept above (missing if no chunk ever had val collision <= epsilon)
+#               (2026-12-07: now always written; without a feasible chunk it is the lowest-val-collision one)
 # metrics.json  the settings used + every log row, so the run can be compared / plotted later
 model.save(os.path.join(args.run, "last"))
 with open(os.path.join(args.run, "metrics.json"), "w") as f:
@@ -183,7 +239,9 @@ with open(os.path.join(args.run, "metrics.json"), "w") as f:
                "args": vars(args),
                "best_val_ep": best_ep if best_ep >= 0 else None,
                "final_lam": lag.value(),
+               "best_row": best_row,                    # the chunk saved as best.zip
+               "best_feasible": bool(best_key[0]),
                "log": log}, f, indent=1)
 print(f"saved {args.run}/last.zip and metrics.json"
       + (f"; best.zip has val_ep {best_ep:.4f}" if best_ep >= 0
-         else f"; no chunk reached val collision <= {b['epsilon']} (no best.zip)"))
+         else f"; no chunk reached val collision <= {sel_eps} (best.zip = lowest val collision: {best_row})"))

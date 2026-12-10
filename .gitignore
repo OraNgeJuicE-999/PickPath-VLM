@@ -8,3 +8,6 @@ data_out/
 data/
 logs/
 *.egg-info/
+
+# raw Isaac test-collection frames (regenerable, ~250 MB)
+results/isaac_setup/collect_*/

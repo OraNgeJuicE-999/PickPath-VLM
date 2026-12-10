@@ -1,0 +1,17 @@
+{
+ "records": 212,
+ "driving_candidates": 274,
+ "full": 222,
+ "partial": 41,
+ "none": 11,
+ "records_with_any_hidden": 11,
+ "records_all_full": 162,
+ "visible_fraction_mean": 0.741,
+ "by_kind": {
+  "other": {
+   "full": 222,
+   "partial": 41,
+   "none": 11
+  }
+ }
+}

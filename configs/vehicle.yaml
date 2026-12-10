@@ -19,7 +19,10 @@ width_m: 0.281                  # [B] y extent, wheels included
 # Body centre relative to the rear axle, along heading. ESTIMATE: assumes the root origin is
 # mid-wheelbase (rear axle at x=-0.16) and bbox centre x=-0.01 -> 0.15. Verify in Isaac
 # (rear wheel joint x position) before trusting footprint checks to the centimetre.
-rear_axle_to_center_m: 0.15
+# 2026-12-09: measured from leatherback.usd (rear wheels x=-0.17, bbox x=[-0.222, 0.202] -> centre
+# 0.16 m ahead of the rear axle) and applied for the fresh Isaac dataset. data/v0 and data/v1 (and the
+# RL policies trained on them) used 0.15; rl/weight_provider.closed_loop_params forces 0.15 for those.
+rear_axle_to_center_m: 0.16
 
 # --- steering
 max_steer_rad: 0.322            # [C] safe commanded limit -> min turning radius 0.32/tan(0.322) ~= 0.96 m

@@ -1,0 +1,61 @@
+{
+ "status": "READY",
+ "written": "2026-12-09",
+ "isaac_state": "shut down (no Isaac process running; the MCP GUI was stopped too)",
+ "launch": {
+  "mode": "headless standalone SimulationApp (the Kit GUI cannot render bridge frames: Replicator refuses synchronous steps inside Kit)",
+  "once_per_machine": "python3 scripts/isaac_fetch_assets.py   # textures -> ~/.cache/vlm_jetracer/textures (falls back to the asset server if missing)",
+  "smoke_test": "cd ~/jetracer_nav/vlm_jetracer && ~/isaac_sim/bin/python3.12 -I scripts/isaac_run.py smoke --modes kinematic,physics",
+  "startup_s": "12-15 (first start on a fresh machine ~6 min of shader compilation)",
+  "rule": "one Isaac instance at a time; run from any cwd (isaac_run.py chdirs to the repo, relative --out paths are relative to the repo)"
+ },
+ "collect_command": "cd ~/jetracer_nav/vlm_jetracer && ~/isaac_sim/bin/python3.12 -I scripts/isaac_run.py collect -- --config configs/data_isaac.yaml --n 100 --base-seed 300000 --out data/isaac_v0_parts/p0",
+ "collect_config": "configs/data_isaac.yaml as it is (sim: isaac, isaac_mode: kinematic). Everything after '--' goes to vlm_jetracer.data.collect unchanged.",
+ "verified": {
+  "smoke_test": "ALL PASSED, 29 checks, both modes (results/isaac_bridge_smoke/summary.json)",
+  "collect_runs": [
+   "results/isaac_setup/collect_try: 24 scenes, seeds 399000-399023, 159 records, no errors; records identical (ids, ego) to the pure 2D simulator on the same seeds",
+   "results/isaac_setup/collect_final: 28 scenes, seeds 399100-399127, 212 records, 330 frames + depth, no errors"
+  ],
+  "overlay": "render_camera_overlay checked on real frames: projected box footprints / road edges / actor footprints land on the rendered geometry (results/isaac_setup/overlay/*.png, right half = ground-truth debug projection)",
+  "test_suites": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q: 168 passed, 13 skipped; conda pickpath: 176 passed, 5 skipped"
+ },
+ "speed_kinematic_headless": {
+  "s_per_decision": "1.9-2.3 (incl. candidate generation; pure 2D on the same seeds ~1.9)",
+  "s_per_scene": "22-28 (level mix of data.yaml)",
+  "render_only_s_per_frame": 0.21,
+  "scene_reset_plus_first_frame_s": 1.6,
+  "estimate_one_process": "600 scenes ~4 h, 1200 scenes ~8 h",
+  "disk_per_decision_kb": 320,
+  "resources_per_instance": "GPU ~3 GB, RSS ~5.7 GB, ~1-2 CPU cores (planner is single-threaded)"
+ },
+ "outputs_per_decision": {
+  "frame": "<out>/frames/<scene_hash>/s<seed>_t<t>.png (640x480, rendered AFTER the ego/actors moved to time t; rgb_times = [t])",
+  "depth": "<out>/frames/<scene_hash>/s<seed>_t<t>.depth.png (uint16 mm distance to the image plane, 0 = sky); vlm_jetracer.sim.isaac_bridge.load_depth_png16 / depth_path_for",
+  "camera": "K = isaac_bridge.camera_intrinsics() (fx=fy=554.26, cx=320, cy=240, 60 deg HFOV); T_cam_to_world = bridge.camera_extrinsics() (USD convention), recorded by collect._camera_info",
+  "style": "bridge.style = per-scene domain randomisation, reproducible from the scene seed (isaac_scene_assets.sample_style(seed, scene))"
+ },
+ "render_camera_overlay_changes": [
+  "new optional depth=<HxW metres> argument hides path points behind nearer geometry (boxes, people); pass load_depth_png16(depth_path_for(frame))",
+  "label boxes now clamped to W and H separately (the pad-to-square workaround in build_vlm_dataset.py is no longer needed but harmless)",
+  "a path's letter goes at the end of its FIRST visible run (where it disappears behind something or leaves the image), else the last visible point; unchanged for fully visible paths"
+ ],
+ "fov_stats": {
+  "all_records": "475 driving candidates in 371 records: 80.6 % fully in view, 16.4 % partly outside, 2.9 % invisible; 77 % of records fully in view, 3.8 % with an invisible candidate",
+  "records_with_2plus_driving_options": "n=117: 52 % of records fully in view; candidates 74 % full, 25.5 % partly outside, 0.4 % invisible",
+  "file": "results/isaac_setup/overlay/fov_stats.json (collect_final only)"
+ },
+ "known_issues": [
+  "physics mode (not used for collection) overshoots path ends; 2 of 4 physics-mode scenes timed out after stopping past the goal",
+  "PhysX logs a harmless 'Removing a CollisionGroup while the simulation is running' error at scene resets",
+  "collect.py still prints 'isaac_bridge.py is NOT live-tested yet' (stale message, not changed)",
+  "pedestrians are kinematic, don't react to the car; procedural walk cycle, feet may slide slightly",
+  "the camera can't see the first ~0.45 m in front of the car; wide detours leave the 60 deg view",
+  "seeds 399000-399127 and 399200-399203 were used for these tests (outside the planned 300000+ dataset range only if you stay below 399000)",
+  "a killed collect run leaves a partial last scene in records.jsonl (collect.py appends per record)"
+ ],
+ "docs": [
+  "docs/isaac_bridge.md",
+  "docs/planC.md section 4.9"
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "weights": [
+  5.0,
+  5.0,
+  2.0,
+  2.0
+ ],
+ "weight_names": [
+  "ep",
+  "ttc",
+  "clear",
+  "comfort"
+ ],
+ "tuned_on": "train/multi",
+ "epsilon": 0.06,
+ "evals": 8,
+ "train": {
+  "all": {
+   "n": 952,
+   "collision_rate": 0.0,
+   "mean_ep": 1.0,
+   "stop_rate": 0.03046218487394958,
+   "oracle_agree": 1.0
+  },
+  "multi": {
+   "n": 923,
+   "collision_rate": 0.0,
+   "mean_ep": 1.0,
+   "stop_rate": 0.0,
+   "oracle_agree": 1.0
+  },
+  "drive2": {
+   "n": 515,
+   "collision_rate": 0.0,
+   "mean_ep": 1.0,
+   "stop_rate": 0.0,
+   "oracle_agree": 1.0
+  }
+ },
+ "val": {
+  "all": {
+   "n": 162,
+   "collision_rate": 0.0,
+   "mean_ep": 1.0,
+   "stop_rate": 0.0,
+   "oracle_agree": 1.0
+  },
+  "multi": {
+   "n": 162,
+   "collision_rate": 0.0,
+   "mean_ep": 1.0,
+   "stop_rate": 0.0,
+   "oracle_agree": 1.0
+  },
+  "drive2": {
+   "n": 95,
+   "collision_rate": 0.0,
+   "mean_ep": 1.0,
+   "stop_rate": 0.0,
+   "oracle_agree": 1.0
+  }
+ },
+ "navsim_train": {
+  "all": {
+   "n": 952,
+   "collision_rate": 0.0,
+   "mean_ep": 1.0,
+   "stop_rate": 0.03046218487394958,
+   "oracle_agree": 1.0
+  },
+  "multi": {
+   "n": 923,
+   "collision_rate": 0.0,
+   "mean_ep": 1.0,
+   "stop_rate": 0.0,
+   "oracle_agree": 1.0
+  },
+  "drive2": {
+   "n": 515,
+   "collision_rate": 0.0,
+   "mean_ep": 1.0,
+   "stop_rate": 0.0,
+   "oracle_agree": 1.0
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "NAVSIM fixed [5,5,2,2]": {
+  "all": {
+   "n": 511,
+   "collision_rate": 0.11154598825831702,
+   "mean_ep": 0.8835019091292785,
+   "stop_rate": 0.0410958904109589,
+   "oracle_agree": 0.8610567514677103
+  },
+  "multi": {
+   "n": 496,
+   "collision_rate": 0.11290322580645161,
+   "mean_ep": 0.88199491041343,
+   "stop_rate": 0.012096774193548387,
+   "oracle_agree": 0.8568548387096774
+  },
+  "drive2": {
+   "n": 165,
+   "collision_rate": 0.13333333333333333,
+   "mean_ep": 0.8616316660541191,
+   "stop_rate": 0.0,
+   "oracle_agree": 0.7878787878787878
+  }
+ },
+ "CMA-ES v1 fixed": {
+  "all": {
+   "n": 511,
+   "collision_rate": 0.09197651663405088,
+   "mean_ep": 0.8486070808512165,
+   "stop_rate": 0.10176125244618395,
+   "oracle_agree": 0.8101761252446184
+  },
+  "multi": {
+   "n": 496,
+   "collision_rate": 0.09274193548387097,
+   "mean_ep": 0.8460447949898621,
+   "stop_rate": 0.07459677419354839,
+   "oracle_agree": 0.8044354838709677
+  },
+  "drive2": {
+   "n": 165,
+   "collision_rate": 0.09696969696969697,
+   "mean_ep": 0.7805137038879885,
+   "stop_rate": 0.10909090909090909,
+   "oracle_agree": 0.6484848484848484
+  }
+ },
+ "SAC 4 weights (run 1)": {
+  "all": {
+   "n": 511,
+   "collision_rate": 0.10567514677103718,
+   "mean_ep": 0.8854218071197659,
+   "stop_rate": 0.046966731898238745,
+   "oracle_agree": 0.8512720156555773
+  },
+  "multi": {
+   "n": 496,
+   "collision_rate": 0.10685483870967742,
+   "mean_ep": 0.8839728698350814,
+   "stop_rate": 0.018145161290322582,
+   "oracle_agree": 0.8467741935483871
+  },
+  "drive2": {
+   "n": 165,
+   "collision_rate": 0.12727272727272726,
+   "mean_ep": 0.8565178603204541,
+   "stop_rate": 0.006060606060606061,
+   "oracle_agree": 0.7575757575757576
+  }
+ },
+ "SAC 4 weights + STOP bias (run 5) = chosen policy (+ streak limit 3, which cannot trigger offline)": {
+  "all": {
+   "n": 511,
+   "collision_rate": 0.08414872798434442,
+   "mean_ep": 0.871961428310079,
+   "stop_rate": 0.09001956947162426,
+   "oracle_agree": 0.8317025440313112
+  },
+  "multi": {
+   "n": 496,
+   "collision_rate": 0.0846774193548387,
+   "mean_ep": 0.8701054231178433,
+   "stop_rate": 0.0625,
+   "oracle_agree": 0.8266129032258065
+  },
+  "drive2": {
+   "n": 165,
+   "collision_rate": 0.07878787878787878,
+   "mean_ep": 0.838028577465621,
+   "stop_rate": 0.07878787878787878,
+   "oracle_agree": 0.7090909090909091
+  }
+ },
+ "STOP-gate MLP (limit 0.05)": {
+  "all": {
+   "n": 511,
+   "collision_rate": 0.07827788649706457,
+   "mean_ep": 0.882266891664457,
+   "stop_rate": 0.0958904109589041,
+   "oracle_agree": 0.8649706457925636
+  },
+  "multi": {
+   "n": 496,
+   "collision_rate": 0.07862903225806452,
+   "mean_ep": 0.880722543630116,
+   "stop_rate": 0.06854838709677419,
+   "oracle_agree": 0.8608870967741935
+  },
+  "drive2": {
+   "n": 165,
+   "collision_rate": 0.07272727272727272,
+   "mean_ep": 0.8209114119702986,
+   "stop_rate": 0.12121212121212122,
+   "oracle_agree": 0.7636363636363637
+  }
+ },
+ "weight oracle (hindsight)": {
+  "all": {
+   "n": 511,
+   "collision_rate": 0.06457925636007827,
+   "mean_ep": 0.9264305729008747,
+   "stop_rate": 0.07827788649706457,
+   "oracle_agree": 0.898238747553816
+  },
+  "multi": {
+   "n": 496,
+   "collision_rate": 0.06451612903225806,
+   "mean_ep": 0.9262218200652157,
+   "stop_rate": 0.05040322580645161,
+   "oracle_agree": 0.8951612903225806
+  },
+  "drive2": {
+   "n": 165,
+   "collision_rate": 0.08484848484848485,
+   "mean_ep": 0.8873092288021027,
+   "stop_rate": 0.030303030303030304,
+   "oracle_agree": 0.806060606060606
+  }
+ },
+ "weight + STOP oracle (hindsight)": {
+  "all": {
+   "n": 511,
+   "collision_rate": 0.0019569471624266144,
+   "mean_ep": 0.9683021711886606,
+   "stop_rate": 0.14090019569471623,
+   "oracle_agree": 0.9412915851272016
+  },
+  "multi": {
+   "n": 496,
+   "collision_rate": 0.0,
+   "mean_ep": 0.9693596965270274,
+   "stop_rate": 0.11491935483870967,
+   "oracle_agree": 0.9395161290322581
+  },
+  "drive2": {
+   "n": 165,
+   "collision_rate": 0.0,
+   "mean_ep": 0.9078933907721548,
+   "stop_rate": 0.11515151515151516,
+   "oracle_agree": 0.8303030303030303
+  }
+ },
+ "oracle (true futures)": {
+  "all": {
+   "n": 511,
+   "collision_rate": 0.0019569471624266144,
+   "mean_ep": 0.9906034175087151,
+   "stop_rate": 0.11545988258317025,
+   "oracle_agree": 1.0
+  },
+  "multi": {
+   "n": 496,
+   "collision_rate": 0.0,
+   "mean_ep": 0.9923353756995029,
+   "stop_rate": 0.08870967741935484,
+   "oracle_agree": 1.0
+  },
+  "drive2": {
+   "n": 165,
+   "collision_rate": 0.0,
+   "mean_ep": 0.9874881495094748,
+   "stop_rate": 0.024242424242424242,
+   "oracle_agree": 1.0
+  }
+ }
+}

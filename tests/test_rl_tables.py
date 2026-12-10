@@ -98,3 +98,15 @@ def test_save_load_roundtrip(small_tables, tmp_path):
     b = tables.load(str(p))
     assert set(b) == set(small_tables)
     assert (b["record_ids"] == small_tables["record_ids"]).all()
+
+
+def test_with_pred_table_appends_predicted_table():
+    R, N, K = 2, tables.N_MAX, tables.NW
+    t = {"obs": np.zeros((R, features.OBS_DIM), np.float32),
+         "pred_gates": np.ones((R, N)), "pred_scores": np.full((R, N, K), 0.5),
+         "mask": np.ones((R, N), bool)}
+    a = tables.with_pred_table(t)
+    assert a["obs"].shape == (R, tables.OBS_DIM_PRED) and a["obs"].dtype == np.float32
+    assert (a["obs"][:, :features.OBS_DIM] == 0).all()                   # base obs kept in front
+    assert np.allclose(a["obs"][0, features.OBS_DIM:features.OBS_DIM + N], 1.0)
+    assert t["obs"].shape == (R, features.OBS_DIM)                       # input not modified

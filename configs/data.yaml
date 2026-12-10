@@ -4,6 +4,7 @@ out_dir: data/v0
 
 collect:
   sim: kinematic            # kinematic (pure Python) | isaac (same logic + 3D scene + camera; run inside Isaac, untested)
+  isaac_mode: kinematic     # only for sim: isaac. kinematic (teleport, same motion as 2D) | physics (wheel joints, real pose read back)
   levels: {0: 50, 1: 150, 2: 250, 3: 150}   # level -> number of scenes (see sim/scene_generator.py)
   base_seed: 1000           # scene k of a run uses seed base_seed + k (never reuse a seed range across runs)
   episode_s: 30.0           # max sim time per scene

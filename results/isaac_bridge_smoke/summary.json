@@ -1,0 +1,246 @@
+{
+ "kinematic": {
+  "scene_seed": 11,
+  "frames": [
+   "s111_t000.00.depth.png",
+   "s111_t000.00.png",
+   "s112_t000.00.depth.png",
+   "s112_t000.00.png",
+   "s113_t000.00.depth.png",
+   "s113_t000.00.png",
+   "s114_t000.00.depth.png",
+   "s114_t000.00.png",
+   "s115_t000.00.depth.png",
+   "s115_t000.00.png",
+   "s116_t000.00.depth.png",
+   "s116_t000.00.png",
+   "s117_t000.00.depth.png",
+   "s117_t000.00.png",
+   "s118_t000.00.depth.png",
+   "s118_t000.00.png",
+   "s119_t000.00.depth.png",
+   "s119_t000.00.png",
+   "s11_t000.00.depth.png",
+   "s11_t000.00.png",
+   "s11_t001.00.depth.png",
+   "s11_t001.00.png",
+   "s11_t002.00.depth.png",
+   "s11_t002.00.png",
+   "s11_t003.00.depth.png",
+   "s11_t003.00.png",
+   "s11_t004.00.depth.png",
+   "s11_t004.00.png",
+   "s120_t000.00.depth.png",
+   "s120_t000.00.png",
+   "s121_t000.00.depth.png",
+   "s121_t000.00.png",
+   "s122_t000.00.depth.png",
+   "s122_t000.00.png",
+   "s12_t000.00.depth.png",
+   "s12_t000.00.png"
+  ],
+  "reset_s_mean": 0.21019029316782203,
+  "render_s_mean": 1.403771378665624,
+  "reset_s_max": 0.876214613999764,
+  "render_s_max": 2.0670749499986414,
+  "rss_mb": [
+   5584.51953125,
+   5593.0859375,
+   5623.21875,
+   5629.51953125,
+   5630.38671875,
+   5662.06640625,
+   5674.15234375,
+   5678.046875,
+   5681.4921875,
+   5687.734375,
+   5696.01953125,
+   5720.234375
+  ]
+ },
+ "physics": {
+  "engine": "physx",
+  "physics_dt": 0.008333333333333333,
+  "control_dt": 0.05,
+  "signs": {
+   "wheel": 1,
+   "steer": 1
+  },
+  "segments": {
+   "straight": {
+    "max_lat_err_m": 0.01296592430770319,
+    "mean_lat_err_m": 0.008650736247463544,
+    "end": [
+     4.5,
+     2.724,
+     2.026,
+     0.185,
+     0.065
+    ]
+   },
+   "arc": {
+    "max_lat_err_m": 0.014946597732821445,
+    "mean_lat_err_m": 0.009520214627137827,
+    "end": [
+     8.1,
+     3.926,
+     3.229,
+     1.454,
+     0.482
+    ]
+   },
+   "stop": {
+    "v_after_2s": 0.0,
+    "drift_next_1s_m": 0.0
+   }
+  }
+ },
+ "checks": [
+  {
+   "check": "k.prims",
+   "ok": true,
+   "detail": "1 boxes, 2 actors"
+  },
+  {
+   "check": "k.box_0.extent",
+   "ok": true,
+   "detail": "min (5.563, 3.03, 0.0) max (6.005, 3.508, 0.454)"
+  },
+  {
+   "check": "k.ego.size",
+   "ok": true,
+   "detail": "bbox size (0.424, 0.281, 0.234) zmin -0.003"
+  },
+  {
+   "check": "k.d0.ego_pose",
+   "ok": true,
+   "detail": "usd (0.770,2.592,0.000) sim-root (0.770,2.592,0.000)"
+  },
+  {
+   "check": "k.d0.actor_0",
+   "ok": true,
+   "detail": "usd (4.166,5.124,0.14) gt (4.166,5.124,0.14)"
+  },
+  {
+   "check": "k.d0.actor_1",
+   "ok": true,
+   "detail": "usd (7.747,3.774,0.00) gt (7.747,3.774,0.00)"
+  },
+  {
+   "check": "k.d0.camera_pose",
+   "ok": true,
+   "detail": "cam (0.891,2.632,0.226) fwd [ 1. -0. -0.] dz 0.0135"
+  },
+  {
+   "check": "k.d0.png",
+   "ok": true,
+   "detail": "/home/itri/jetracer_nav/vlm_jetracer/results/isaac_bridge_smoke/kinematic/s11_t000.00.png std 54.6 t [0.0]"
+  },
+  {
+   "check": "k.d1.ego_pose",
+   "ok": true,
+   "detail": "usd (1.270,2.592,0.000) sim-root (1.270,2.592,0.000)"
+  },
+  {
+   "check": "k.d1.actor_0",
+   "ok": true,
+   "detail": "usd (4.166,5.124,0.14) gt (4.166,5.124,0.14)"
+  },
+  {
+   "check": "k.d1.actor_1",
+   "ok": true,
+   "detail": "usd (7.072,3.774,0.00) gt (7.072,3.774,0.00)"
+  },
+  {
+   "check": "k.d1.camera_pose",
+   "ok": true,
+   "detail": "cam (1.391,2.632,0.226) fwd [ 1. -0. -0.] dz 0.0135"
+  },
+  {
+   "check": "k.d1.png",
+   "ok": true,
+   "detail": "/home/itri/jetracer_nav/vlm_jetracer/results/isaac_bridge_smoke/kinematic/s11_t001.00.png std 54.7 t [1.0]"
+  },
+  {
+   "check": "k.d2.ego_pose",
+   "ok": true,
+   "detail": "usd (1.770,2.592,0.000) sim-root (1.770,2.592,0.000)"
+  },
+  {
+   "check": "k.d2.actor_0",
+   "ok": true,
+   "detail": "usd (4.166,5.124,0.14) gt (4.166,5.124,0.14)"
+  },
+  {
+   "check": "k.d2.actor_1",
+   "ok": true,
+   "detail": "usd (6.397,3.774,0.00) gt (6.397,3.774,0.00)"
+  },
+  {
+   "check": "k.d2.camera_pose",
+   "ok": true,
+   "detail": "cam (1.891,2.632,0.226) fwd [ 1. -0. -0.] dz 0.0135"
+  },
+  {
+   "check": "k.d2.png",
+   "ok": true,
+   "detail": "/home/itri/jetracer_nav/vlm_jetracer/results/isaac_bridge_smoke/kinematic/s11_t002.00.png std 55.0 t [2.0]"
+  },
+  {
+   "check": "k.frames_change",
+   "ok": true,
+   "detail": "mean abs diff [10.96, 12.08]"
+  },
+  {
+   "check": "k.fresh_frame",
+   "ok": true,
+   "detail": "first-vs-second render 1.44, before-vs-after move 14.24"
+  },
+  {
+   "check": "k.reset_cleanup",
+   "ok": true,
+   "detail": "children ['Looks', 'floor', 'wall_lo', 'wall_hi', 'building_lo', 'building_hi', 'end_wall', 'back_wall', 'box_0', 'DomeLight', 'Sun', 'ego', 'actor_a0']"
+  },
+  {
+   "check": "k.many_resets",
+   "ok": true,
+   "detail": "12 resets, reset 0.21 s, render 1.40 s (mean), RSS 5585 -> 5674 -> 5720 MB"
+  },
+  {
+   "check": "p.spawn",
+   "ok": true,
+   "detail": "settled ego (0.599,2.000,0.003)"
+  },
+  {
+   "check": "p.straight.tracking",
+   "ok": true,
+   "detail": "max 0.013 m mean 0.009 m (tol 0.05) end [4.5, 2.724, 2.026, 0.185, 0.065]"
+  },
+  {
+   "check": "p.arc.tracking",
+   "ok": true,
+   "detail": "max 0.015 m mean 0.010 m (tol 0.15) end [8.1, 3.926, 3.229, 1.454, 0.482]"
+  },
+  {
+   "check": "p.stop",
+   "ok": true,
+   "detail": "v 0.000 m/s, drift 0.000 m"
+  },
+  {
+   "check": "p.no_flip",
+   "ok": true,
+   "detail": "wall_contacts 0"
+  },
+  {
+   "check": "p.camera_follows_physics",
+   "ok": true,
+   "detail": "cam (3.925,3.631) expected (3.925,3.631)"
+  },
+  {
+   "check": "p.png",
+   "ok": true,
+   "detail": "/home/itri/jetracer_nav/vlm_jetracer/results/isaac_bridge_smoke/physics/s0_t011.10.png std 58.6"
+  }
+ ],
+ "passed": true
+}

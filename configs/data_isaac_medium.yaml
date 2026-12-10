@@ -1,0 +1,37 @@
+# Isaac VLM dataset, MEDIUM tier (docs/planC.md 4.10b): the named scenario categories (sim/scenarios.py)
+# at moderate intensity + some plain level-2/3 scenes (tagged category "base"). Separate from isaac_v0
+# (easy) and isaac_hard_v0.
+#   ~/isaac_sim/bin/python3.12 -I scripts/isaac_run.py collect -- --config configs/data_isaac_medium.yaml --n 225 --base-seed 410000 --out data/isaac_medium_v0_parts/p0
+#   (resume a crashed part with --start <scenes already finished>, same --n / --base-seed)
+
+out_dir: data/isaac_medium_v0
+
+collect:
+  sim: isaac
+  isaac_mode: kinematic
+  levels: {2: 95, 3: 95}  # plain scenes (same generator as isaac_v0, new seeds)
+  scenarios:                # category -> number of scenes (scaled by --n with the levels); shuffled per part
+    multi_crossing: 60
+    double_box_gate: 65
+    close_pedestrian: 100
+    occluded_emergence: 60
+    head_on: 100
+    stop_in_path: 60
+    dead_end: 60
+    group: 85
+    overtake_or_follow: 70
+    cluttered_corridor: 50
+  intensity: 0.5
+  base_seed: 410000         # medium tier: 410000+ (hard 510000+, easy 300000+)
+  episode_s: 30.0
+  decision_period_s: 1.0
+  max_resample: 20
+  policy: mixed
+  mixed_eps: 0.2
+  record_prob_easy: 0.2
+  record_prob_hard: 1.0
+  near_actor_m: 1.0
+
+split:
+  fractions: {train: 0.7, val: 0.1, test: 0.1, final_test: 0.1}
+  salt: "isaac_medium_v0"

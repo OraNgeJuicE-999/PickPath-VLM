@@ -1,0 +1,342 @@
+{
+ "cfg": {
+  "dataset": "data/v0",
+  "tables_dir": "data/v1/tables",
+  "subscores": {
+   "ep_horizon_s": 4.0,
+   "ep_min_m": 0.5,
+   "ttc_lookahead_s": 1.0,
+   "ttc_stopped_v": 0.05,
+   "clear_safe_m": 0.5,
+   "comfort_max_lat_acc": 1.0,
+   "comfort_max_yaw_rate": 1.0,
+   "static_hit_gate": 0.5
+  },
+  "baseline_weights": [
+   5.0,
+   5.0,
+   2.0,
+   2.0
+  ],
+  "weight_low": 0.1,
+  "weight_high": 5.0,
+  "bandit": {
+   "min_options": 2,
+   "epsilon": 0.06,
+   "lambda_init": 2.5,
+   "lambda_lr": 5.0,
+   "lambda_source": "val",
+   "n_rays": 36,
+   "ray_max_m": 3.0,
+   "actor_max_m": 10.0,
+   "k_actors": 4,
+   "obs_pred_table": true,
+   "stop_bias": true,
+   "stop_bias_range": [
+    -0.5,
+    0.5
+   ],
+   "fixed_weights": null,
+   "select_eps": 0.05,
+   "sac": {
+    "total_timesteps": 200000,
+    "gamma": 0.0,
+    "learning_rate": 0.0003,
+    "batch_size": 256,
+    "net_arch": [
+     64,
+     64
+    ],
+    "weight_decay": 0.0,
+    "seed": 0
+   }
+  },
+  "cma": {
+   "sigma0": 0.5,
+   "max_evals": 300,
+   "seed": 0
+  },
+  "seeds": {
+   "rl_train": 700000,
+   "tune": 800000,
+   "eval": 900000
+  }
+ },
+ "args": {
+  "run": "runs/sac_c1_v1_sb_n64_pred_li25",
+  "steps": 150000,
+  "chunk": 5000,
+  "threads": 4,
+  "config": "configs/rl.yaml",
+  "tables_dir": "data/v1/tables",
+  "net_arch": [
+   64,
+   64
+  ],
+  "weight_decay": null,
+  "lambda_source": null,
+  "obs_pred_table": true,
+  "lambda_lr": 5.0,
+  "seed": null,
+  "stop_bias": true,
+  "stop_bias_range": null,
+  "fixed_weights": null,
+  "epsilon": null,
+  "lambda_init": 2.5,
+  "select_eps": 0.05,
+  "save_chunks": true
+ },
+ "best_val_ep": 0.9137446577911847,
+ "final_lam": 0.39021691013722903,
+ "best_row": {
+  "steps": 20000,
+  "train_collision": 0.0662,
+  "lam": 2.5174,
+  "val_collision": 0.0474,
+  "val_ep": 0.9137,
+  "secs": 126.6
+ },
+ "best_feasible": true,
+ "log": [
+  {
+   "steps": 5000,
+   "train_collision": 0.0644,
+   "lam": 2.5409,
+   "val_collision": 0.0682,
+   "val_ep": 0.9247,
+   "secs": 31.6
+  },
+  {
+   "steps": 10000,
+   "train_collision": 0.0702,
+   "lam": 2.5596,
+   "val_collision": 0.0637,
+   "val_ep": 0.9216,
+   "secs": 64.8
+  },
+  {
+   "steps": 15000,
+   "train_collision": 0.0666,
+   "lam": 2.5805,
+   "val_collision": 0.0642,
+   "val_ep": 0.9191,
+   "secs": 96.7
+  },
+  {
+   "steps": 20000,
+   "train_collision": 0.0662,
+   "lam": 2.5174,
+   "val_collision": 0.0474,
+   "val_ep": 0.9137,
+   "secs": 126.6
+  },
+  {
+   "steps": 25000,
+   "train_collision": 0.053,
+   "lam": 2.4431,
+   "val_collision": 0.0452,
+   "val_ep": 0.913,
+   "secs": 158.0
+  },
+  {
+   "steps": 30000,
+   "train_collision": 0.0496,
+   "lam": 2.3645,
+   "val_collision": 0.0443,
+   "val_ep": 0.9101,
+   "secs": 189.8
+  },
+  {
+   "steps": 35000,
+   "train_collision": 0.0496,
+   "lam": 2.2924,
+   "val_collision": 0.0456,
+   "val_ep": 0.9032,
+   "secs": 221.2
+  },
+  {
+   "steps": 40000,
+   "train_collision": 0.0524,
+   "lam": 2.247,
+   "val_collision": 0.0509,
+   "val_ep": 0.9118,
+   "secs": 252.4
+  },
+  {
+   "steps": 45000,
+   "train_collision": 0.046,
+   "lam": 2.1772,
+   "val_collision": 0.046,
+   "val_ep": 0.9065,
+   "secs": 283.8
+  },
+  {
+   "steps": 50000,
+   "train_collision": 0.0482,
+   "lam": 2.0741,
+   "val_collision": 0.0394,
+   "val_ep": 0.8871,
+   "secs": 315.8
+  },
+  {
+   "steps": 55000,
+   "train_collision": 0.0364,
+   "lam": 1.9822,
+   "val_collision": 0.0416,
+   "val_ep": 0.8989,
+   "secs": 347.3
+  },
+  {
+   "steps": 60000,
+   "train_collision": 0.0434,
+   "lam": 1.8748,
+   "val_collision": 0.0385,
+   "val_ep": 0.8957,
+   "secs": 378.8
+  },
+  {
+   "steps": 65000,
+   "train_collision": 0.0434,
+   "lam": 1.7784,
+   "val_collision": 0.0407,
+   "val_ep": 0.8931,
+   "secs": 410.2
+  },
+  {
+   "steps": 70000,
+   "train_collision": 0.039,
+   "lam": 1.6909,
+   "val_collision": 0.0425,
+   "val_ep": 0.8934,
+   "secs": 441.7
+  },
+  {
+   "steps": 75000,
+   "train_collision": 0.0402,
+   "lam": 1.61,
+   "val_collision": 0.0438,
+   "val_ep": 0.9018,
+   "secs": 473.2
+  },
+  {
+   "steps": 80000,
+   "train_collision": 0.0408,
+   "lam": 1.5114,
+   "val_collision": 0.0403,
+   "val_ep": 0.8871,
+   "secs": 504.7
+  },
+  {
+   "steps": 85000,
+   "train_collision": 0.041,
+   "lam": 1.4128,
+   "val_collision": 0.0403,
+   "val_ep": 0.8919,
+   "secs": 536.3
+  },
+  {
+   "steps": 90000,
+   "train_collision": 0.0422,
+   "lam": 1.3253,
+   "val_collision": 0.0425,
+   "val_ep": 0.8938,
+   "secs": 567.8
+  },
+  {
+   "steps": 95000,
+   "train_collision": 0.0348,
+   "lam": 1.229,
+   "val_collision": 0.0407,
+   "val_ep": 0.8901,
+   "secs": 599.2
+  },
+  {
+   "steps": 100000,
+   "train_collision": 0.0354,
+   "lam": 1.137,
+   "val_collision": 0.0416,
+   "val_ep": 0.8986,
+   "secs": 630.6
+  },
+  {
+   "steps": 105000,
+   "train_collision": 0.0426,
+   "lam": 1.0694,
+   "val_collision": 0.0465,
+   "val_ep": 0.9049,
+   "secs": 661.9
+  },
+  {
+   "steps": 110000,
+   "train_collision": 0.0452,
+   "lam": 1.0018,
+   "val_collision": 0.0465,
+   "val_ep": 0.9002,
+   "secs": 692.5
+  },
+  {
+   "steps": 115000,
+   "train_collision": 0.0344,
+   "lam": 0.9187,
+   "val_collision": 0.0434,
+   "val_ep": 0.897,
+   "secs": 724.3
+  },
+  {
+   "steps": 120000,
+   "train_collision": 0.0408,
+   "lam": 0.8401,
+   "val_collision": 0.0443,
+   "val_ep": 0.9006,
+   "secs": 755.7
+  },
+  {
+   "steps": 125000,
+   "train_collision": 0.038,
+   "lam": 0.7636,
+   "val_collision": 0.0447,
+   "val_ep": 0.8988,
+   "secs": 787.1
+  },
+  {
+   "steps": 130000,
+   "train_collision": 0.0422,
+   "lam": 0.6872,
+   "val_collision": 0.0447,
+   "val_ep": 0.8941,
+   "secs": 818.6
+  },
+  {
+   "steps": 135000,
+   "train_collision": 0.0416,
+   "lam": 0.624,
+   "val_collision": 0.0474,
+   "val_ep": 0.9036,
+   "secs": 850.0
+  },
+  {
+   "steps": 140000,
+   "train_collision": 0.0384,
+   "lam": 0.5387,
+   "val_collision": 0.0429,
+   "val_ep": 0.8933,
+   "secs": 881.4
+  },
+  {
+   "steps": 145000,
+   "train_collision": 0.0364,
+   "lam": 0.4689,
+   "val_collision": 0.046,
+   "val_ep": 0.9004,
+   "secs": 912.6
+  },
+  {
+   "steps": 150000,
+   "train_collision": 0.036,
+   "lam": 0.3902,
+   "val_collision": 0.0443,
+   "val_ep": 0.8966,
+   "secs": 943.8
+  }
+ ]
+}

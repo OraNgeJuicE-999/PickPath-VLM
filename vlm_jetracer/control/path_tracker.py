@@ -27,11 +27,11 @@ class PathTracker:
         self.k_schedule = k_schedule        # 1/s: speed correction per metre behind schedule
         self.dt = dt                        # control period, for the accel limit
         self._last_v = 0.0
-        self._traj_id, self._i = None, 0
+        self._traj, self._i = None, 0
 
     def reset(self, v: float = 0.0) -> None:
         self._last_v = v
-        self._traj_id, self._i = None, 0
+        self._traj, self._i = None, 0
 
     # ------------------------------------------------------------------ helpers
     @staticmethod
@@ -53,8 +53,9 @@ class PathTracker:
         """First trajectory point at least lookahead_m from the ego, searching forward from the
         point nearest to the EGO. The search only moves forward along the path (self._i), so
         loops and U-turns where the path passes near itself don't make it jump."""
-        if id(traj) != self._traj_id:                        # a new trajectory: start from its beginning
-            self._traj_id, self._i = id(traj), 0
+        if traj is not self._traj:                           # a new trajectory: start from its beginning
+            self._traj, self._i = traj, 0                    # keep a reference: id() of a freed list can be reused
+        self._i = min(self._i, len(traj) - 1)                # never index past the end
         pts = np.array([[p.x, p.y] for p in traj])
         win = pts[self._i: self._i + 60]
         self._i += int(np.argmin(np.hypot(win[:, 0] - ego.x, win[:, 1] - ego.y)))

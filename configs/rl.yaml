@@ -23,17 +23,26 @@ bandit:
   min_options: 2                 # train only on records with >= this many OPTIONS, STOP counted (1 driving path vs STOP is a real choice)
   epsilon: 0.06                 # allowed true-collision rate (CMDP). Was 0.02: unreachable, even perfect per-record weights crash 5.0 % on train (planC 4.7)
   lambda_init: 1.0
-  lambda_lr: 0.05                # Lagrange multiplier step per evaluation
+  lambda_lr: 1.0                 # Lagrange multiplier step per evaluation (was 0.05: moved lambda only ~0.004 in 200k steps)
+  lambda_source: val             # crash rate that drives lambda: "val" (deterministic policy on val multi) or "train" (with exploration, the old rule)
   n_rays: 36
   ray_max_m: 3.0
   actor_max_m: 10.0             # actor distances capped here; missing actors padded as "this far, still"
   k_actors: 4
+  obs_pred_table: false          # true: append the PREDICTED sub-score table (gates, scores, mask; 36 numbers) to the 55 obs
+  # Action space (planC 4.7c). Defaults = the original 4-weight action.
+  stop_bias: false               # true: one extra action, a bias added to STOP's predicted score (> 0 = more cautious)
+  stop_bias_range: [-0.5, 0.5]   # bias range (scores are 0..1; best driving minus STOP is ~0.24-0.40 on v1 val)
+  fixed_weights: null            # e.g. [5, 5, 2, 2]: weights fixed, not learned (needs stop_bias: true)
+  select_eps: null               # best.zip = highest val ep with val collision <= this (null = epsilon); a margin
+                                 # below epsilon guards against the max-over-chunks selection bias (planC 4.7c)
   sac:
     total_timesteps: 200000
     gamma: 0.0                   # one decision per episode
     learning_rate: 0.0003
     batch_size: 256
-    net_arch: [256, 256]         # SFW-SAC: 2 x 256
+    net_arch: [256, 256]         # SFW-SAC: 2 x 256 (override: train_weight_policy.py --net_arch 64 64)
+    weight_decay: 0.0            # > 0: AdamW weight decay on actor + critics (override: --weight_decay)
     seed: 0
 
 # Step 5: CMA-ES on fixed weights (offline, same env)
@@ -46,3 +55,10 @@ seeds:                           # never overlap
   rl_train: 700000
   tune: 800000
   eval: 900000
+
+# Closed-loop weight policy (planC 4.7d). Chosen by the user 2026-12-09: run 5 + STOP-streak limit 3.
+# rl/weight_provider.default_selector() builds this selector without extra flags.
+closed_loop:
+  policy: runs/sac_c1_v1_sb_n64_pred_li25/best.zip   # SAC 4 weights + STOP bias (planC 4.7c run 5)
+  max_stop_streak: 3             # after 3 consecutive chosen STOPs, drive the best safe candidate; null = plain policy (old behaviour)
+  rear_axle_to_center_m: 0.15    # the value the policy's tables were built with (vehicle.yaml now says 0.16)

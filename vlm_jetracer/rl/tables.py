@@ -133,3 +133,19 @@ def save(path: str, arrays: dict) -> None:
 def load(path: str) -> dict:
     d = np.load(path, allow_pickle=False)
     return {k: d[k] for k in d.files}
+
+
+# Richer observation (planC 4.7 overfitting fix 5): the base observation + the PREDICTED sub-score
+# table the weights act on: pred_gates (N_MAX), pred_scores (N_MAX x NW), mask (N_MAX).
+OBS_DIM_PRED = features.OBS_DIM + N_MAX * (NW + 2)
+
+
+def with_pred_table(t: dict) -> dict:
+    """Copy of tables t whose 'obs' has the predicted table appended (no rebuild needed: the
+    predicted table is already stored). Enabled by configs/rl.yaml bandit.obs_pred_table."""
+    R = len(t["obs"])
+    extra = np.concatenate([t["pred_gates"], t["pred_scores"].reshape(R, -1),
+                            t["mask"].astype(float)], axis=1)
+    out = dict(t)
+    out["obs"] = np.concatenate([t["obs"], extra], axis=1).astype(np.float32)
+    return out

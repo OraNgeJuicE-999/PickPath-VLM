@@ -35,6 +35,14 @@ def test_lagrangian_rises_falls_and_stays_non_negative():
     assert low.value() == 0
 
 
+def test_selection_key_prefers_feasible_then_ep_else_lowest_collision():
+    k = lambda c, e: reward.selection_key(c, e, eps=0.06)
+    assert k(0.05, 0.80) > k(0.07, 0.95)          # feasible beats infeasible, whatever the ep
+    assert k(0.05, 0.90) > k(0.04, 0.85)          # among feasible: higher ep
+    assert k(0.065, 0.80) > k(0.07, 0.95)         # among infeasible: lower collision
+    assert k(0.07, 0.90) > k(0.07, 0.85)          # tie on collision: higher ep
+
+
 def _toy_tables():
     """Two records, 6 slots. Record 0: 'normal' looks safe (pred) but truly crashes; STOP is safe.
     Record 1: only 'normal' + STOP, both safe."""
@@ -115,3 +123,65 @@ def test_weight_oracle_between_fixed_and_true_oracle(train_tables):
     wo = baselines.evaluate_weight_oracle(train_tables, 0.1, 5.0, n_samples=100)["multi"]
     tr = baselines.evaluate_oracle(train_tables)["multi"]
     assert tr["collision_rate"] <= wo["collision_rate"] <= fixed["collision_rate"]
+
+
+# ---- planC 4.7c: STOP bias / fixed-weight action layouts ----
+
+def _cfg_with(**bandit):
+    cfg = yaml.safe_load(open("configs/rl.yaml"))
+    cfg["bandit"].update(bandit)
+    return cfg
+
+
+def test_stop_bias_flips_pick_to_stop_on_toy_tables():
+    t = _toy_tables()
+    w = baselines.NAVSIM_WEIGHTS                  # normal 1.0 vs STOP (5 + 2 + 2) / 14 = 0.643
+    assert (baselines.picks(t, w, stop_bias=None) == [0, 0]).all()
+    assert (baselines.picks(t, w, stop_bias=0.0) == [0, 0]).all()
+    assert (baselines.picks(t, w, stop_bias=0.4) == [2, 1]).all()
+    assert (baselines.picks(t, w, stop_bias=np.array([0.4, 0.0])) == [2, 0]).all()
+    m = baselines.evaluate_weights(t, w, stop_bias=np.array([0.4, 0.0]))["all"]
+    assert m["collision_rate"] == 0.0 and m["stop_rate"] == 0.5
+
+
+def test_action_layout_and_decode():
+    assert baselines.action_layout({}) == (True, False, 4)
+    assert baselines.action_layout({"stop_bias": True}) == (True, True, 5)
+    assert baselines.action_layout({"stop_bias": True, "fixed_weights": [5, 5, 2, 2]}) == (False, True, 1)
+    with pytest.raises(ValueError):
+        baselines.action_layout({"fixed_weights": [5, 5, 2, 2]})
+    cfg = _cfg_with(stop_bias=True, stop_bias_range=[-0.5, 0.5], fixed_weights=None)
+    w, b = baselines.decode_actions(np.array([-1, 1, 0, 0, 1.0]), cfg)
+    assert w == pytest.approx([0.1, 5.0, 2.55, 2.55]) and b == pytest.approx(0.5)
+    cfg = _cfg_with(stop_bias=True, stop_bias_range=[-0.5, 0.5], fixed_weights=[5, 5, 2, 2])
+    w, b = baselines.decode_actions(np.array([[0.0], [-1.0]]), cfg)
+    assert w.shape == (2, 4) and (w == [5, 5, 2, 2]).all() and b == pytest.approx([0.0, -0.5])
+    w, b = baselines.decode_actions(np.zeros(4), _cfg_with(stop_bias=False, fixed_weights=None))
+    assert b is None
+
+
+def test_env_with_stop_bias_matches_baselines():
+    pytest.importorskip("gymnasium")
+    from gymnasium.utils.env_checker import check_env
+    from vlm_jetracer.rl.bandit_env import WeightBanditEnv
+    t = _toy_tables()
+    t["obs"] = np.zeros((2, 3), np.float32)
+    for fixed, a in ((None, np.array([0.96, 0.96, -0.22, -0.22, 0.6], np.float32)),
+                     ([5, 5, 2, 2], np.array([0.6], np.float32))):
+        cfg = _cfg_with(stop_bias=True, stop_bias_range=[-0.5, 0.5], fixed_weights=fixed)
+        env = WeightBanditEnv(t, cfg, train=False, seed=0)
+        assert env.action_space.shape == a.shape
+        w, b = baselines.decode_actions(a, cfg)
+        want = baselines.picks(t, w, stop_bias=b)
+        for r in range(2):
+            env.r = r
+            _, _, _, _, info = env.step(a)
+            assert info["pick"] == want[r] and info["stop_bias"] == pytest.approx(0.3, abs=1e-6)
+        check_env(env, skip_render_check=True)
+
+
+def test_weight_stop_oracle_not_worse_than_weight_oracle():
+    t = _toy_tables()
+    wo = baselines.evaluate_weight_oracle(t, 0.1, 5.0, n_samples=20)["all"]
+    ws = baselines.evaluate_weight_oracle(t, 0.1, 5.0, n_samples=20, with_stop=True)["all"]
+    assert ws["collision_rate"] <= wo["collision_rate"]

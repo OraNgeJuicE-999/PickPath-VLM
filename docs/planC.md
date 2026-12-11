@@ -1250,7 +1250,20 @@ samples are not dominated by one category. Isaac pilot (20 hard scenes, seeds 69
 readable, no answer cue, the walking / standing people are in the frame in most hazard records
 (misses: the person fully behind the occluding box, or a head-on walker outside the 60 deg view).
 
-Status: collecting (hard 4 x 400 scenes from 510000 / 520000 / 530000 / 540000, started 14:44).
+Status: **DONE 2026-12-10** (hard 4 x 400 scenes from 510000+, finished 17:44; medium 4 x 251 scenes
+from 410000+, finished 19:45; merge / label / split / build by `scripts/overnight_tiers.sh`, log
+`logs/overnight_tiers.log`). Full tables: `results/isaac_tiers/<tier>/stats.md` and `baselines.md`.
+
+| tier | raw records | keep (easy / stop / only_stop) | VLM samples (train / val / test / final) | choice matters | always-drive safe | best STOP | >= 2 driving | hazard visible (of cm) | answer path hidden |
+|---|---|---|---|---|---|---|---|---|---|
+| easy (`isaac_v0`) | 13,216 | no filter | 9468 / 1362 / 1179 / 1207 | ~0.20 | ~0.88 | ~0.08 | | | ~0.05 |
+| medium | 7,208 | .6 / .8 / .3 | 3439 / 483 / 593 / 363 (4878) | 0.45 | 0.69 | 0.20 | 0.40 | 0.76 | 0.045 |
+| hard | 11,253 | .12 / .55 / .1 | 2970 / 506 / 432 / 461 (4369) | 0.81 | 0.47 | 0.25 | 0.68 | 0.78 | 0.035 |
+
+Hard matches the 2D pilot (0.80 / 0.46 / 0.29) and sits on target, so the keep values were not re-tuned;
+medium lands between easy and hard as intended. Hardest categories (hard tier, always-drive safe):
+dead_end 0.19, multi_crossing 0.27, occluded_emergence 0.41; easiest: group 0.61, overtake 0.59,
+head_on 0.59. Weakest hazard visibility: cluttered_corridor 0.60 (unsafe path partly out of view).
 
 ---
 

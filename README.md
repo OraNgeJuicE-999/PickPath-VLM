@@ -71,9 +71,8 @@ runs/           RL checkpoints (only the chosen policy is in git)
 ## Setup
 
 ```
-conda create -n pickpath python=3.12 && conda activate pickpath
-pip install torch --index-url https://download.pytorch.org/whl/cu128
-pip install -e .[dev,vlm] gymnasium stable-baselines3 cma scipy
+conda env create -f environment.yml
+conda activate pickpath
 ```
 Then copy the datasets into `data/` (kept on external storage). Qwen weights download on first use
 (~16 GB, bf16 needs ~16 GB of GPU memory).

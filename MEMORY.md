@@ -28,7 +28,7 @@ A learned RL weight policy (SAC) over planner sub-scores is a competing baseline
 
 ## Environment
 - Conda env `pickpath` (Python 3.12, torch cu128, transformers 5.x, gymnasium, SB3, cma).
-  No environment.yml yet (todo).
+  Recreate with `conda env create -f environment.yml` (pinned versions).
 - Run tests with `PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests`
   (the plugin flag avoids ROS packages on PYTHONPATH breaking pytest).
 - transformers 5.x: use `dtype=` (not `torch_dtype`), `AutoProcessor`,
@@ -111,4 +111,4 @@ don't update while the timeline is stopped, so the GUI raises "no frame".
 - Hold-out closed loop: run 5 + limit was worse than NAVSIM at seeds 950000+ (94.5/3.0 vs 97.5/1.0).
 - Live goal pixel computation; E4 reason source; box clearance in sub-scores (needs user OK).
 - `vehicle.yaml` rear axle 0.16 vs 0.15 used to build tables (no measurable effect).
-- `pyproject` lacks scipy; no environment.yml.
+- `pyproject` lacks scipy (environment.yml has it).

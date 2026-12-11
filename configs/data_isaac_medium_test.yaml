@@ -1,0 +1,35 @@
+# Isaac DEDICATED TEST set, MEDIUM tier (decided 2026-12-11): same generator / intensity as
+# data_isaac_medium.yaml but NEW seeds (610000+, never used for training) and an EQUAL number of scenes per
+# category (~40 each at 400 scenes) for per-category numbers. Every scene goes to the "test" split.
+#   bash scripts/collect_test_sets.sh
+out_dir: data/isaac_medium_test
+
+collect:
+  sim: isaac
+  isaac_mode: kinematic
+  levels: {2: 5, 3: 5}  # plain base scenes, same share as one category
+  scenarios:                # equal weights -> equal scenes per category
+    multi_crossing: 10
+    double_box_gate: 10
+    close_pedestrian: 10
+    occluded_emergence: 10
+    head_on: 10
+    stop_in_path: 10
+    dead_end: 10
+    group: 10
+    overtake_or_follow: 10
+    cluttered_corridor: 10
+  intensity: 0.5
+  base_seed: 610000         # dedicated test: medium 610000+, hard 650000+
+  episode_s: 30.0
+  decision_period_s: 1.0
+  max_resample: 20
+  policy: mixed
+  mixed_eps: 0.2
+  record_prob_easy: 0.2
+  record_prob_hard: 1.0
+  near_actor_m: 1.0
+
+split:
+  fractions: {test: 1.0}   # the whole set is test
+  salt: "isaac_medium_test"

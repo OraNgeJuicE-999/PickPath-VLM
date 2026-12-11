@@ -1265,6 +1265,23 @@ medium lands between easy and hard as intended. Hardest categories (hard tier, a
 dead_end 0.19, multi_crossing 0.27, occluded_emergence 0.41; easiest: group 0.61, overtake 0.59,
 head_on 0.59. Weakest hazard visibility: cluttered_corridor 0.60 (unsafe path partly out of view).
 
+**Dedicated test sets (decided 2026-12-11).** On top of each tier's own test / final_test split, two
+separate test-only collections with NEW seeds (medium 610000+, hard 650000+; never used for anything
+else) and an EQUAL number of scenes per category, so per-category numbers get ~40 scenes each instead of
+~15. Same generator, intensity and difficulty filter as their tier; every scene is in split `test`;
+checked: 0 scene hashes shared with the tier's dataset. Configs `configs/data_isaac_{medium,hard}_test.yaml`,
+run by `scripts/collect_test_sets.sh` (log `logs/collect_test_sets.log`), stats in
+`results/isaac_tiers/{medium,hard}_test/`. Use them for the reported per-category results; the tier
+test splits stay for the per-tier headline.
+
+| test set | folder | scenes (per category) | raw records | VLM samples | choice matters | always-drive safe | best STOP | hazard visible (of cm) |
+|---|---|---|---|---|---|---|---|---|
+| medium_test | `data/isaac_medium_test` | 400 (36 + 40 base) | 2,892 | 1,989 | 0.48 | 0.67 | 0.21 | 0.72 |
+| hard_test | `data/isaac_hard_test` | 400 (40) -> 375 with kept samples | 2,834 | 1,209 | 0.85 | 0.44 | 0.27 | 0.78 |
+
+Both match their tier (medium 0.45 / 0.69, hard 0.81 / 0.47). Hard_test kept samples per category range from
+69 (close_pedestrian) to 195 (cluttered_corridor), because the filter drops the easy decisions.
+
 ---
 
 ## 5. Experiments (M7)

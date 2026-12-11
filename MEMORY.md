@@ -105,6 +105,10 @@ don't update while the timeline is stopped, so the GUI raises "no frame".
 - `data/isaac_medium_v0` (7,208 raw records, 4,878 VLM samples) and `data/isaac_hard_v0` (11,253 raw,
   4,369 VLM samples): DONE 2026-12-10, numbers in planC 4.10b and `results/isaac_tiers/<tier>/`.
   Hard: choice matters 0.81, always-drive safe 0.47. Medium: 0.45 / 0.69. Easy: ~0.20 / ~0.88.
+- Dedicated test sets (DONE 2026-12-11, user asked for them): `data/isaac_medium_test` (400 scenes, 1,989
+  VLM samples) and `data/isaac_hard_test` (400 scenes, 1,209 samples). New seeds (610000+ / 650000+), equal
+  scenes per category, all split `test`, 0 overlap with the tiers. Use for per-category results; the
+  tiers' own val / test / final_test stay (no extra val needed, user decided). planC 4.10b.
 
 **Deferred / open:**
 - Score RL and NAVSIM on isaac_v0 for a head-to-head with the VLM (offered, not confirmed).
